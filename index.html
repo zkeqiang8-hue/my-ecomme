@@ -4,27 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智链全球 GlobalTrade Pro - B2B/B2C 混合型智能供应链电商平台</title>
-    <!-- 引入 Tailwind CSS 用于快速响应式布局 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 FontAwesome 图标库 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 引入 Inter 字体 -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- =====================================================================
-         模块一：主题配置与自定义样式 (CSS Variables)
-         调整指南：只需修改 :root 中的颜色变量，即可一键切换全站品牌主色调
-         ===================================================================== -->
     <style>
         :root {
-            --brand-primary: #FF6A00;       /* 阿里经典活力橙 - 主操作按钮/核心高亮 */
-            --brand-primary-hover: #E55D00; /* 主色悬停状态 */
-            --brand-secondary: #0F172A;     /* 商务深蓝灰 - 导航/权威背书 */
-            --brand-accent: #2563EB;        /* 科技蓝 - AI功能/B2C标签 */
-            --bg-main: #F8FAFC;             /* 页面浅灰背景 */
-            --card-bg: #FFFFFF;             /* 卡片纯白背景 */
-            --text-main: #1E293B;           /* 主要文字颜色 */
-            --text-muted: #64748B;          /* 次要说明文字 */
+            --brand-primary: #FF6A00;
+            --brand-primary-hover: #E55D00;
+            --brand-secondary: #0F172A;
+            --brand-accent: #2563EB;
+            --bg-main: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
         }
 
         body {
@@ -33,7 +26,6 @@
             color: var(--text-main);
         }
 
-        /* 自定义主题类封装，方便与 Tailwind 配合 */
         .bg-brand-primary { background-color: var(--brand-primary); }
         .hover\:bg-brand-primary-hover:hover { background-color: var(--brand-primary-hover); }
         .text-brand-primary { color: var(--brand-primary); }
@@ -41,11 +33,9 @@
         .bg-brand-secondary { background-color: var(--brand-secondary); }
         .text-brand-accent { color: var(--brand-accent); }
 
-        /* 隐藏滚动条但保留滚动功能（用于横向标签栏） */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* 抽屉与弹窗过渡动画 */
         .drawer-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .fade-in { animation: fadeIn 0.25s ease-out forwards; }
         @keyframes fadeIn {
@@ -56,14 +46,15 @@
 </head>
 <body class="antialiased selection:bg-orange-100 selection:text-orange-600">
 
-    <!-- 全局轻量级消息提示容器 (替代原生 alert) -->
+    <!-- 全局轻量级消息提示容器 -->
     <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- 隐藏的 JSON 导入文件选择器 -->
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="app.handleImportJSON(event)">
 
     <!-- =====================================================================
-         模块二：顶部全局状态栏与主导航栏 (Header)
+         模块一：顶部全局状态栏与主导航栏 (Header)
          ===================================================================== -->
     <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-slate-200">
-        <!-- 顶部极简商业条 -->
         <div class="bg-brand-secondary text-slate-300 text-xs py-1.5 px-4">
             <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
                 <div class="flex items-center gap-4">
@@ -72,14 +63,12 @@
                     <span class="hidden md:inline"><i class="fa-solid fa-bolt text-blue-400 mr-1"></i> 支持 48小时小单快反 & 全球一件代发</span>
                 </div>
                 <div class="flex items-center gap-4">
-                    <!-- 采购模式全局切换器 (B2B批发 vs B2C零售/代发) -->
                     <div class="flex items-center bg-slate-800 rounded-full p-0.5 border border-slate-700">
                         <button onclick="app.setTradeMode('ALL')" id="mode-btn-ALL" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-primary text-white transition">双模式视图</button>
                         <button onclick="app.setTradeMode('B2B')" id="mode-btn-B2B" class="px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition">仅看B2B批发</button>
                         <button onclick="app.setTradeMode('B2C')" id="mode-btn-B2C" class="px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition">一件代发/零售</button>
                     </div>
 
-                    <!-- 多语言/货币切换 -->
                     <div class="flex items-center gap-2">
                         <select id="currency-select" onchange="app.setCurrency(this.value)" class="bg-slate-800 text-white text-xs rounded px-2 py-0.5 border border-slate-700 focus:outline-none cursor-pointer">
                             <option value="CNY">🇨🇳 CNY (¥)</option>
@@ -90,10 +79,9 @@
             </div>
         </div>
 
-        <!-- 主导航与智能搜索区 -->
         <div class="max-w-7xl mx-auto px-4 py-3.5">
             <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
-                <!-- 1. 品牌 Logo (可在 JS SITE_CONFIG 中自定义) -->
+                <!-- 品牌 Logo -->
                 <div class="flex items-center justify-between w-full lg:w-auto">
                     <a href="#" onclick="event.preventDefault(); app.resetFilters()" class="flex items-center gap-2.5 group">
                         <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center text-white text-xl font-bold shadow-md group-hover:scale-105 transition">
@@ -109,9 +97,12 @@
                     </a>
 
                     <!-- 移动端快捷按钮 -->
-                    <div class="flex lg:hidden items-center gap-3">
+                    <div class="flex lg:hidden items-center gap-2">
+                        <button onclick="app.openRecordsModal('orders')" class="text-xs px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-medium">
+                            <i class="fa-solid fa-receipt mr-1"></i>交易记录
+                        </button>
                         <button onclick="app.toggleSellerModal()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium">
-                            <i class="fa-solid fa-store mr-1"></i>商家后台
+                            <i class="fa-solid fa-store mr-1"></i>商家
                         </button>
                         <button onclick="app.toggleCartDrawer()" class="relative p-2 text-slate-700">
                             <i class="fa-solid fa-cart-shopping text-xl"></i>
@@ -120,55 +111,55 @@
                     </div>
                 </div>
 
-                <!-- 2. 核心复合搜索框 (找货源 / 找工厂 + AI选品提示) -->
-                <div class="w-full lg:max-w-2xl flex-1">
+                <!-- 核心复合搜索框 -->
+                <div class="w-full lg:max-w-xl flex-1">
                     <div class="relative flex items-center w-full rounded-xl border-2 border-brand-primary bg-white shadow-sm focus-within:ring-4 focus-within:ring-orange-500/10 transition">
-                        <!-- 搜索类型切换 -->
                         <select id="search-type" class="bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-l-lg border-r border-slate-200 focus:outline-none cursor-pointer">
                             <option value="product">找货源/商品</option>
                             <option value="factory">找实力工厂</option>
                         </select>
-                        <input type="text" id="search-input" onkeyup="if(event.key==='Enter') app.handleSearch()" placeholder="输入商品关键词、SKU或行业，如：氮化镓快充、户外露营灯..." class="w-full px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
-                        <!-- AI 图像/灵感搜货按钮 -->
-                        <button onclick="app.triggerAISearchPrompt()" title="AI智能选品助手" class="hidden sm:flex items-center gap-1 text-xs text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg mr-1 transition whitespace-nowrap">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI选品
+                        <input type="text" id="search-input" onkeyup="if(event.key==='Enter') app.handleSearch()" placeholder="输入商品关键词、规格或工厂，如：氮化镓、储能..." class="w-full px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                        <button onclick="app.triggerAISearchPrompt()" title="AI智能选品参谋" class="hidden sm:flex items-center gap-1 text-xs text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg mr-1 transition whitespace-nowrap font-semibold">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI选品分析
                         </button>
                         <button onclick="app.handleSearch()" class="bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold text-sm px-5 py-2.5 rounded-r-lg transition flex items-center gap-1.5 whitespace-nowrap">
                             <i class="fa-solid fa-magnifying-glass"></i> 搜索
                         </button>
                     </div>
-                    <!-- AI 热门趋势词提示 -->
                     <div class="flex items-center gap-2 mt-1.5 text-xs text-slate-500 overflow-x-auto no-scrollbar">
                         <span class="text-blue-600 font-medium whitespace-nowrap"><i class="fa-solid fa-robot mr-1"></i>AI趋势推荐:</span>
-                        <button onclick="app.quickSearch('智能穿戴')" class="hover:text-brand-primary whitespace-nowrap">智能穿戴</button>
+                        <button onclick="app.quickSearch('智能手表')" class="hover:text-brand-primary whitespace-nowrap">智能穿戴</button>
                         <span>·</span>
-                        <button onclick="app.quickSearch('便携储能')" class="hover:text-brand-primary whitespace-nowrap">便携储能</button>
+                        <button onclick="app.quickSearch('储能')" class="hover:text-brand-primary whitespace-nowrap">便携储能</button>
                         <span>·</span>
-                        <button onclick="app.quickSearch('家居收纳')" class="hover:text-brand-primary whitespace-nowrap">极简家居收纳</button>
+                        <button onclick="app.quickSearch('收纳')" class="hover:text-brand-primary whitespace-nowrap">极简家居收纳</button>
                         <span>·</span>
-                        <button onclick="app.quickSearch('宠物智能')" class="hover:text-brand-primary whitespace-nowrap">宠物智能用品</button>
+                        <button onclick="app.quickSearch('宠物')" class="hover:text-brand-primary whitespace-nowrap">宠物智能用品</button>
                     </div>
                 </div>
 
-                <!-- 3. 右侧工作台与采购单入口 -->
-                <div class="hidden lg:flex items-center gap-3">
-                    <!-- 发布全网询盘 RFQ -->
-                    <button onclick="app.openRFQModal(null)" class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl hover:bg-slate-100 text-slate-700 transition group">
-                        <i class="fa-solid fa-file-signature text-lg text-slate-600 group-hover:text-brand-primary"></i>
-                        <span class="text-xs font-medium mt-0.5">发布RFQ询盘</span>
+                <!-- 右侧工作台与采购单入口 -->
+                <div class="hidden lg:flex items-center gap-2.5">
+                    <button onclick="app.openRecordsModal('orders')" class="relative flex flex-col items-center justify-center px-3 py-1.5 rounded-xl hover:bg-blue-50 text-slate-700 transition group">
+                        <i class="fa-solid fa-clipboard-list text-lg text-blue-600"></i>
+                        <span class="text-xs font-medium mt-0.5">订单与询盘</span>
+                        <span id="records-count-badge" class="hidden absolute -top-1 -right-1 bg-blue-600 text-white text-[10px] font-bold px-1.5 h-4 rounded-full flex items-center justify-center">0</span>
                     </button>
 
-                    <!-- 商家后台工作台切换 (可实时上架/改价) -->
+                    <button onclick="app.openRFQModal(null)" class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl hover:bg-slate-100 text-slate-700 transition group">
+                        <i class="fa-solid fa-file-signature text-lg text-slate-600 group-hover:text-brand-primary"></i>
+                        <span class="text-xs font-medium mt-0.5">发布RFQ</span>
+                    </button>
+
                     <button onclick="app.toggleSellerModal()" class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm">
                         <div class="flex items-center gap-1.5">
                             <i class="fa-solid fa-sliders text-orange-400 text-sm"></i>
-                            <span class="text-xs font-semibold">商家后台预览</span>
+                            <span class="text-xs font-semibold">商家与备份</span>
                         </div>
-                        <span class="text-[10px] text-slate-400">上架/调价/数据管理</span>
+                        <span class="text-[10px] text-slate-400">上架/自动配图/导出</span>
                     </button>
 
-                    <!-- 采购单 / 购物车 -->
-                    <button onclick="app.toggleCartDrawer()" class="relative flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-brand-primary font-semibold transition">
+                    <button onclick="app.toggleCartDrawer()" class="relative flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-brand-primary font-semibold transition">
                         <i class="fa-solid fa-cart-flatbed text-lg"></i>
                         <div class="text-left">
                             <div class="text-xs leading-tight">采购单</div>
@@ -182,12 +173,11 @@
     </header>
 
     <!-- =====================================================================
-         模块三：Hero 商业价值横幅 & 市场趋势标签
+         模块二：Hero 商业价值横幅
          ===================================================================== -->
     <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <!-- 左侧核心卖点 -->
                 <div class="lg:col-span-8 space-y-4">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-orange-300">
                         <span class="w-2 h-2 rounded-full bg-orange-400 animate-ping"></span>
@@ -197,9 +187,8 @@
                         一键链接 <span class="text-brand-primary">50,000+</span> 认证源头工厂与一件代发爆品库
                     </h1>
                     <p class="text-slate-300 text-sm sm:text-base max-w-2xl">
-                        支持 <strong class="text-white">B2B 阶梯大货批发</strong> 与 <strong class="text-white">B2C 零门槛一件代发</strong> 无缝切换。内置 AI 智能核价与跨境合规认证检索，助力电商卖家与企业采购降本增效。
+                        支持 <strong class="text-white">B2B 阶梯大货批发</strong> 与 <strong class="text-white">B2C 零门槛一件代发</strong> 无缝切换。内置 AI 选品毛利测算与全链路订单/询盘留痕，助力买家降本增效。
                     </p>
-                    <!-- 趋势标签筛选快捷按钮 -->
                     <div class="flex flex-wrap gap-2 pt-1">
                         <button onclick="app.filterByTag('AI智能采购')" class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 text-xs font-medium transition flex items-center gap-1.5">
                             <i class="fa-solid fa-microchip"></i> AI智能选品推荐
@@ -216,21 +205,20 @@
                     </div>
                 </div>
 
-                <!-- 右侧实时采购数据看板卡片 -->
                 <div class="lg:col-span-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 sm:p-5">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">实时供应链动态</span>
-                        <span class="text-xs text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-circle text-[8px]"></i> 撮合引擎在线</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">本地交易与数据看板</span>
+                        <span class="text-xs text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-circle text-[8px]"></i> 数据实时留痕</span>
                     </div>
                     <div class="grid grid-cols-2 gap-3 mb-4">
-                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/50">
-                            <div class="text-xs text-slate-400">平均询盘响应</div>
-                            <div class="text-lg font-bold text-white mt-0.5">&lt; 15 分钟</div>
-                        </div>
-                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/50">
-                            <div class="text-xs text-slate-400">一件代发履约率</div>
-                            <div class="text-lg font-bold text-orange-400 mt-0.5">99.4%</div>
-                        </div>
+                        <button onclick="app.openRecordsModal('orders')" class="bg-slate-800/80 hover:bg-slate-800 p-3 rounded-xl border border-slate-700/50 text-left transition">
+                            <div class="text-xs text-slate-400">累计担保订单</div>
+                            <div id="hero-order-count" class="text-lg font-bold text-white mt-0.5">0 笔</div>
+                        </button>
+                        <button onclick="app.openRecordsModal('rfqs')" class="bg-slate-800/80 hover:bg-slate-800 p-3 rounded-xl border border-slate-700/50 text-left transition">
+                            <div class="text-xs text-slate-400">已发 RFQ 询盘</div>
+                            <div id="hero-rfq-count" class="text-lg font-bold text-orange-400 mt-0.5">0 条</div>
+                        </button>
                     </div>
                     <button onclick="app.openRFQModal(null)" class="w-full py-2.5 px-4 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-lg shadow-orange-500/20 transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i> 一键发布全网采购需求 (RFQ)
@@ -241,21 +229,17 @@
     </section>
 
     <!-- =====================================================================
-         模块四：多维分类导航与精细化供应链筛选栏
+         模块三：多维分类导航、筛选栏与 AI 选品参谋面板
          ===================================================================== -->
     <main class="max-w-7xl mx-auto px-4 py-6">
-        <!-- 类目横向导航 -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-slate-200" id="category-tabs">
-            <!-- 由 JS 动态渲染类目按钮 -->
-        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-slate-200" id="category-tabs"></div>
 
         <!-- 复合条件筛选工具条 -->
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/80 mb-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <span class="text-xs font-semibold text-slate-500 uppercase"><i class="fa-solid fa-filter mr-1"></i>筛选:</span>
                     
-                    <!-- 起订量 MOQ 筛选 -->
                     <select id="filter-moq" onchange="app.applyFilters()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:border-brand-primary">
                         <option value="all">起订量 (MOQ): 全部</option>
                         <option value="1">1件起批 (支持一件代发)</option>
@@ -263,7 +247,6 @@
                         <option value="100">≤ 100 件 (常规批发)</option>
                     </select>
 
-                    <!-- 发货地/产业带筛选 -->
                     <select id="filter-origin" onchange="app.applyFilters()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:border-brand-primary">
                         <option value="all">产业带/发货地: 全部</option>
                         <option value="广东深圳">广东·深圳 (3C数码产业带)</option>
@@ -272,7 +255,6 @@
                         <option value="海外仓直发">海外仓直发 (欧美本土3日达)</option>
                     </select>
 
-                    <!-- 认证资质筛选 -->
                     <select id="filter-cert" onchange="app.applyFilters()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:border-brand-primary">
                         <option value="all">认证资质: 全部</option>
                         <option value="实力工厂">实力工厂 (深度验厂)</option>
@@ -280,31 +262,48 @@
                         <option value="绿色可持续">绿色可持续 / ESG认证</option>
                     </select>
 
-                    <!-- 重置筛选 -->
                     <button onclick="app.resetFilters()" class="text-xs text-slate-500 hover:text-brand-primary underline px-2 py-1">
                         重置条件
                     </button>
                 </div>
 
-                <!-- 排序与结果统计 -->
                 <div class="flex items-center gap-3 ml-auto">
                     <span class="text-xs text-slate-500">共找到 <strong id="product-count" class="text-slate-900">0</strong> 款优质货源</span>
                     <select id="sort-select" onchange="app.applyFilters()" class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 font-medium focus:outline-none">
                         <option value="default">综合智能排序</option>
                         <option value="price-asc">批发底价从低到高</option>
                         <option value="price-desc">批发底价从高到低</option>
+                        <option value="margin-desc">预估毛利率从高到低</option>
                         <option value="moq-asc">起订量从低到高</option>
                     </select>
                 </div>
             </div>
         </div>
 
-        <!-- =====================================================================
-             模块五：B2B/B2C 双模式商品展示网格
-             ===================================================================== -->
-        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            <!-- 商品卡片将通过 JS renderProducts() 动态生成 -->
+        <!-- AI 供应链选品参谋洞察卡片 -->
+        <div id="ai-advisor-banner" class="hidden mb-6 bg-gradient-to-r from-blue-50 via-indigo-50 to-sky-50 border border-blue-200 rounded-2xl p-4 sm:p-5 fade-in">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">AI 供应链选品参谋 · 实时商业诊断</h3>
+                            <span id="ai-advisor-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">当前货盘分析</span>
+                        </div>
+                        <p id="ai-advisor-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                        <p id="ai-advisor-tip" class="text-xs text-blue-700 font-medium"></p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('ai-advisor-banner').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
         </div>
+
+        <!-- 商品展示网格 -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 
         <!-- 空状态提示 -->
         <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
@@ -321,13 +320,12 @@
     </main>
 
     <!-- =====================================================================
-         模块六：互动弹窗与侧边抽屉组件 (RFQ询盘 / 采购单抽屉 / 商家后台)
+         模块四：侧边抽屉与弹窗组件
          ===================================================================== -->
 
-    <!-- 1. 采购单/购物车 侧边抽屉 (支持阶梯价动态实时计算) -->
+    <!-- 1. 采购单侧边抽屉 -->
     <div id="cart-drawer-backdrop" onclick="app.toggleCartDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden transition-opacity"></div>
     <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full drawer-transition flex flex-col">
-        <!-- 抽屉头部 -->
         <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
             <div>
                 <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -340,12 +338,8 @@
             </button>
         </div>
 
-        <!-- 采购单列表内容 -->
-        <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-4">
-            <!-- 动态渲染购物车商品 -->
-        </div>
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
 
-        <!-- 抽屉底部结算栏 -->
         <div class="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-3">
             <div class="flex justify-between text-xs text-slate-500">
                 <span>采购模式识别：</span>
@@ -361,25 +355,25 @@
         </div>
     </aside>
 
-    <!-- 2. 实时 RFQ 询盘与 AI 智能核价匹配弹窗 -->
+    <!-- 2. 实时 RFQ 询盘与 AI 参谋建议弹窗 -->
     <div id="rfq-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl fade-in">
-            <div class="bg-brand-secondary text-white p-5 flex justify-between items-center">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+            <div class="bg-brand-secondary text-white p-5 flex justify-between items-center shrink-0">
                 <div>
-                    <span class="text-[10px] uppercase tracking-wider bg-blue-500/30 text-blue-200 px-2 py-0.5 rounded font-semibold">AI 供应链撮合引擎</span>
+                    <span class="text-[10px] uppercase tracking-wider bg-blue-500/30 text-blue-200 px-2 py-0.5 rounded font-semibold">AI 供应链撮合与决策参谋</span>
                     <h3 class="text-lg font-bold mt-1">发送实时询盘 (Request For Quotation)</h3>
                 </div>
                 <button onclick="app.closeRFQModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             
-            <form id="rfq-form" onsubmit="app.submitRFQ(event)" class="p-5 space-y-4">
+            <form id="rfq-form" onsubmit="app.submitRFQ(event)" class="p-5 space-y-4 overflow-y-auto">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">意向采购商品 / 定制需求</label>
-                    <input type="text" id="rfq-product-name" required placeholder="例如：定制Logo 65W氮化镓充电器 500件" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-primary">
+                    <input type="text" id="rfq-product-name" required placeholder="例如：定制Logo 65W氮化镓充电器" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-primary">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">预计采购数量</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">预计采购数量 (件)</label>
                         <input type="number" id="rfq-quantity" required min="1" value="200" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-primary">
                     </div>
                     <div>
@@ -396,25 +390,63 @@
                     <textarea id="rfq-notes" rows="2" placeholder="请填写目标单价、目的地国家或认证要求..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-primary"></textarea>
                 </div>
 
-                <!-- AI 实时模拟报价反馈区 (提交后展示) -->
-                <div id="rfq-ai-result" class="hidden p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs space-y-1.5">
-                    <div class="font-bold text-blue-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-robot"></i> AI 核价与工厂匹配完成！
+                <!-- AI 参谋深度分析输出区 -->
+                <div id="rfq-ai-result" class="hidden p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs space-y-2">
+                    <div class="font-bold text-blue-900 flex items-center justify-between">
+                        <span><i class="fa-solid fa-robot mr-1.5"></i>AI 采购参谋策略建议</span>
+                        <span id="rfq-ai-tier" class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px]"></span>
                     </div>
-                    <p id="rfq-ai-text" class="text-blue-700 leading-relaxed"></p>
+                    <p id="rfq-ai-text" class="text-slate-700 leading-relaxed"></p>
+                    <div id="rfq-ai-checklist" class="pt-1.5 border-t border-blue-200/80 text-blue-800 font-medium leading-relaxed"></div>
                 </div>
 
                 <div class="flex justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="app.closeRFQModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">取消</button>
+                    <button type="button" onclick="app.closeRFQModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">关闭</button>
                     <button type="submit" class="px-5 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-md transition">
-                        立即发送并获取AI参考价
+                        发布询盘并生成AI策略
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- 3. 商家后台预览工作台弹窗 (支持动态新增商品、修改价格并持久化到 localStorage) -->
+    <!-- 3. 我的采购订单 & RFQ 历史记录中心弹窗 -->
+    <div id="records-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-orange-400"></i> 交易保障中心 · 订单与询盘留痕
+                    </h3>
+                    <p class="text-xs text-slate-400">所有采购订单与 RFQ 询盘均实时保存在本地，支持全生命周期状态追踪</p>
+                </div>
+                <button onclick="app.closeRecordsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="px-5 pt-3 pb-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-2">
+                    <button onclick="app.switchRecordsTab('orders')" id="tab-records-orders" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-primary text-white">
+                        我的采购订单 (<span id="tab-order-num">0</span>)
+                    </button>
+                    <button onclick="app.switchRecordsTab('rfqs')" id="tab-records-rfqs" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200">
+                        RFQ 询盘历史 (<span id="tab-rfq-num">0</span>)
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="app.exportBackupJSON()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-medium text-slate-700">
+                        <i class="fa-solid fa-download mr-1 text-blue-600"></i>导出备份
+                    </button>
+                    <button onclick="app.triggerImportJSON()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-medium text-slate-700">
+                        <i class="fa-solid fa-upload mr-1 text-emerald-600"></i>导入恢复
+                    </button>
+                </div>
+            </div>
+
+            <div id="records-content" class="p-5 overflow-y-auto flex-1 space-y-3 bg-slate-50/50"></div>
+        </div>
+    </div>
+
+    <!-- 4. 商家后台工作台与数据备份中心 -->
     <div id="seller-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl fade-in">
             <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
@@ -423,18 +455,36 @@
                         <i class="fa-solid fa-store"></i>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold">商家供应链工作台 (实时数据沙盒)</h3>
-                        <p class="text-xs text-slate-400">在此新增商品或调整阶梯报价，前台将立即同步并保存至本地缓存</p>
+                        <h3 class="text-base sm:text-lg font-bold">商家供应链工作台 & 本地数据备份</h3>
+                        <p class="text-xs text-slate-400">上架新货源（留空自动生成插画图）、调价或导出 JSON 备份</p>
                     </div>
                 </div>
                 <button onclick="app.toggleSellerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
 
             <div class="p-5 overflow-y-auto space-y-6 flex-1">
+                <!-- 本地数据导出 / 导入备份区 -->
+                <div class="bg-blue-50/80 p-4 rounded-xl border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-blue-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-database"></i> 零服务器本地数据备份与迁移
+                        </h4>
+                        <p class="text-[11px] text-blue-700 mt-0.5">导出包含商品库、采购订单、RFQ 询盘的完整 JSON 文件，换电脑或清缓存后可随时导入恢复。</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="app.exportBackupJSON()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export"></i> 导出 JSON 备份
+                        </button>
+                        <button onclick="app.triggerImportJSON()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 border border-blue-300 text-blue-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> 导入恢复
+                        </button>
+                    </div>
+                </div>
+
                 <!-- 快速上架新商品表单 -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-plus text-brand-primary"></i> 发布新货源 (B2B批发 + B2C代发双通道)
+                        <i class="fa-solid fa-circle-plus text-brand-primary"></i> 发布新货源 (留空图片地址自动生成内嵌插画)
                     </h4>
                     <form id="add-product-form" onsubmit="app.handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <input type="text" id="new-prod-title" required placeholder="商品标题 (如: 折叠便携咖啡机)" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 text-xs">
@@ -445,8 +495,16 @@
                             <option value="服饰箱包">服饰箱包</option>
                             <option value="智能硬件">智能硬件</option>
                         </select>
+
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] text-slate-500 mb-0.5">
+                                <i class="fa-regular fa-image text-brand-primary mr-1"></i>商品图片地址（可选：留空则自动生成内嵌矢量商品图，无需找图）
+                            </label>
+                            <input type="text" id="new-prod-image" placeholder="留空自动生成插画图，或填写自定义图片地址" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                        </div>
+
                         <div>
-                            <label class="block text-[11px] text-slate-500 mb-0.5">B2C 一件代发价 (CNY ¥)</label>
+                            <label class="block text-[11px] text-slate-500 mb-0.5">建议零售/代发价 (CNY ¥)</label>
                             <input type="number" id="new-prod-b2c" required min="1" step="0.01" placeholder="如: 89.00" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                         </div>
                         <div>
@@ -457,28 +515,28 @@
                             <label class="block text-[11px] text-slate-500 mb-0.5">批发起订量 (MOQ)</label>
                             <input type="number" id="new-prod-moq" required min="1" value="10" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                         </div>
-                        <input type="text" id="new-prod-supplier" required placeholder="工厂/供应商名称" value="深圳智造源头科技有限公司" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <input type="text" id="new-prod-specs" placeholder="核心规格 (如: 15Bar压力 / Type-C快充)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <input type="text" id="new-prod-leadtime" placeholder="发货时效 (如: 48小时内发货)" value="48小时内发货" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                         <select id="new-prod-origin" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                             <option value="广东深圳">广东深圳</option>
                             <option value="浙江义乌">浙江义乌</option>
                             <option value="江苏苏州">江苏苏州</option>
                             <option value="海外仓直发">海外仓直发</option>
                         </select>
+                        <input type="text" id="new-prod-supplier" required placeholder="工厂/供应商名称" value="深圳智造源头科技有限公司" class="sm:col-span-2 px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                         <button type="submit" class="bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold text-xs py-2 px-4 rounded-lg transition">
                             立即上架同步
                         </button>
                     </form>
                 </div>
 
-                <!-- 在售商品库存与快速调价列表 -->
+                <!-- 在售商品管理列表 -->
                 <div>
                     <div class="flex items-center justify-between mb-3">
-                        <h4 class="text-sm font-bold text-slate-800">当前货源库管理 (支持实时调价与下架)</h4>
+                        <h4 class="text-sm font-bold text-slate-800">当前货源库管理 (支持实时调价、改图与下架)</h4>
                         <button onclick="app.resetDemoData()" class="text-xs text-slate-500 hover:text-red-600 underline">恢复默认演示数据</button>
                     </div>
-                    <div id="seller-product-list" class="space-y-2.5">
-                        <!-- 由 JS 动态渲染商家商品管理行 -->
-                    </div>
+                    <div id="seller-product-list" class="space-y-2.5"></div>
                 </div>
             </div>
         </div>
@@ -489,28 +547,96 @@
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-800">智链全球 GlobalTrade Pro</span>
-                <span>· B2B/B2C 混合型智能供应链演示系统</span>
+                <span>· 零服务器成本 B2B/B2C 智能供应链平台</span>
             </div>
             <div class="flex flex-wrap gap-4">
-                <span><i class="fa-solid fa-shield-halved text-orange-500 mr-1"></i>信用保障体系</span>
-                <span><i class="fa-solid fa-certificate text-blue-500 mr-1"></i>深度验厂认证</span>
-                <span><i class="fa-solid fa-database text-emerald-500 mr-1"></i>数据本地实时持久化</span>
+                <span><i class="fa-solid fa-shield-halved text-orange-500 mr-1"></i>信用保障订单留痕</span>
+                <span><i class="fa-solid fa-robot text-blue-500 mr-1"></i>AI选品与RFQ参谋</span>
+                <span><i class="fa-solid fa-file-code text-emerald-500 mr-1"></i>内嵌矢量商品图 & JSON备份</span>
             </div>
         </div>
     </footer>
 
     <!-- =====================================================================
-         模块七：核心业务逻辑与状态引擎 (JavaScript)
+         模块五：核心业务逻辑与代码内嵌插画生成器 (JavaScript)
          ===================================================================== -->
     <script>
+        function makeSvgDataUri(bgStart, bgEnd, badgeText, shapeSvg) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${bgStart}"/>
+                        <stop offset="100%" stop-color="${bgEnd}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="360" fill="url(#g)"/>
+                <circle cx="515" cy="70" r="110" fill="#ffffff" fill-opacity="0.08"/>
+                <circle cx="95" cy="300" r="130" fill="#ffffff" fill-opacity="0.06"/>
+                ${shapeSvg}
+                <text x="300" y="316" text-anchor="middle" fill="#ffffff" fill-opacity="0.88" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" letter-spacing="2">${badgeText}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const CATEGORY_ART = {
+            '数码家电': {
+                bgStart: '#1d4ed8',
+                bgEnd: '#312e81',
+                badge: '3C DIGITAL · SMART POWER',
+                shape: `<rect x="235" y="95" width="130" height="165" rx="22" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3"/>
+                        <rect x="260" y="125" width="80" height="45" rx="8" fill="#ffffff" fill-opacity="0.28"/>
+                        <circle cx="275" cy="210" r="9" fill="#fbbf24"/>
+                        <circle cx="300" cy="210" r="9" fill="#38bdf8"/>
+                        <circle cx="325" cy="210" r="9" fill="#34d399"/>`
+            },
+            '户外运动': {
+                bgStart: '#047857',
+                bgEnd: '#0f766e',
+                badge: 'OUTDOOR · HIGH ENERGY',
+                shape: `<polygon points="300,90 410,255 190,255" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/>
+                        <polygon points="355,145 435,255 275,255" fill="#ffffff" fill-opacity="0.12"/>
+                        <circle cx="430" cy="105" r="26" fill="#fde047" fill-opacity="0.85"/>`
+            },
+            '家居百货': {
+                bgStart: '#d97706',
+                bgEnd: '#ea580c',
+                badge: 'HOME · MINIMAL STORAGE',
+                shape: `<rect x="205" y="110" width="190" height="140" rx="18" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/>
+                        <line x1="205" y1="155" x2="395" y2="155" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3"/>
+                        <rect x="272" y="138" width="56" height="12" rx="6" fill="#ffffff" fill-opacity="0.85"/>`
+            },
+            '智能硬件': {
+                bgStart: '#6d28d9',
+                bgEnd: '#be185d',
+                badge: 'AIOT · SMART DEVICE',
+                shape: `<rect x="220" y="100" width="160" height="160" rx="34" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/>
+                        <circle cx="300" cy="180" r="44" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="3"/>
+                        <circle cx="300" cy="180" r="14" fill="#ffffff"/>`
+            },
+            '服饰箱包': {
+                bgStart: '#334155',
+                bgEnd: '#0f172a',
+                badge: 'LUGGAGE · PRO CARRY',
+                shape: `<path d="M265 110 C265 86, 335 86, 335 110" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="5"/>
+                        <rect x="220" y="110" width="160" height="150" rx="24" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/>
+                        <rect x="255" y="145" width="90" height="55" rx="10" fill="#ffffff" fill-opacity="0.16"/>`
+            }
+        };
+
+        function generateProductSvgDataUri(category = '数码家电') {
+            const art = CATEGORY_ART[category] || CATEGORY_ART['数码家电'];
+            return makeSvgDataUri(art.bgStart, art.bgEnd, art.badge, art.shape);
+        }
+
         const SITE_CONFIG = {
             brandName: '智链全球',
             slogan: 'AI驱动的源头工厂与跨境批发平台',
-            exchangeRateUSD: 0.14, // 1 CNY ≈ 0.14 USD
+            exchangeRateUSD: 0.14,
             storageKeys: {
-                products: 'globaltrade_products_v1',
-                cart: 'globaltrade_cart_v1',
-                rfqs: 'globaltrade_rfqs_v1'
+                products: 'globaltrade_products_v4',
+                cart: 'globaltrade_cart_v2',
+                orders: 'globaltrade_orders_v2',
+                rfqs: 'globaltrade_rfqs_v2'
             }
         };
 
@@ -519,12 +645,14 @@
                 id: 'SKU-1001',
                 title: '140W 氮化镓 GaN 多口桌面快充充电器 PD3.1 跨境欧规美规',
                 category: '数码家电',
+                image: generateProductSvgDataUri('数码家电'),
                 b2cPrice: 129.00,
                 b2bPrice: 78.00,
                 moq: 10,
                 origin: '广东深圳',
+                leadTime: '48小时内发货',
+                specs: 'PD3.1协议 · 3C1A四口 · 100-240V宽压 · 含彩盒',
                 supplier: '深圳芯能光电科技有限公司',
-                years: 8,
                 repurchaseRate: '42%',
                 certs: ['实力工厂', 'CE/FCC'],
                 tags: ['AI智能采购', '源头工厂直供', '一件代发'],
@@ -535,12 +663,14 @@
                 id: 'SKU-1002',
                 title: '户外便携式 600W 磷酸铁锂移动储能电源 露营应急太阳能快充',
                 category: '户外运动',
+                image: generateProductSvgDataUri('户外运动'),
                 b2cPrice: 1480.00,
                 b2bPrice: 980.00,
                 moq: 5,
                 origin: '广东深圳',
+                leadTime: '3-5天极速出货',
+                specs: '512Wh电芯 · 纯正弦波220V/110V · 支持太阳能板输入',
                 supplier: '深能绿电新能源智造厂',
-                years: 6,
                 repurchaseRate: '38%',
                 certs: ['实力工厂', 'CE/FCC', '绿色可持续'],
                 tags: ['AI智能采购', '源头工厂直供', '绿色可持续认证'],
@@ -551,12 +681,14 @@
                 id: 'SKU-1003',
                 title: '极简北欧风可折叠桌面收纳箱 环保再生PP加厚衣物整理盒',
                 category: '家居百货',
+                image: generateProductSvgDataUri('家居百货'),
                 b2cPrice: 39.90,
                 b2bPrice: 18.50,
                 moq: 50,
                 origin: '浙江义乌',
+                leadTime: '24小时现货直发',
+                specs: '38×26×20cm · 100%再生PP材质 · 承重15kg · 可叠放',
                 supplier: '义乌优家日用制品源头厂',
-                years: 11,
                 repurchaseRate: '51%',
                 certs: ['实力工厂', '绿色可持续'],
                 tags: ['源头工厂直供', '绿色可持续认证'],
@@ -567,12 +699,14 @@
                 id: 'SKU-1004',
                 title: 'AI 视觉识别智能宠物喂食器 远程视频定时定量猫狗粮桶',
                 category: '智能硬件',
+                image: generateProductSvgDataUri('智能硬件'),
                 b2cPrice: 299.00,
                 b2bPrice: 175.00,
                 moq: 1,
                 origin: '广东深圳',
+                leadTime: '24小时一件代发',
+                specs: '4L储粮仓 · 1080P夜视双摄 · 双电源防断电 · 涂鸦APP',
                 supplier: '智宠云联智能硬件工厂',
-                years: 5,
                 repurchaseRate: '46%',
                 certs: ['CE/FCC'],
                 tags: ['AI智能采购', '一件代发'],
@@ -583,12 +717,14 @@
                 id: 'SKU-1005',
                 title: 'AMOLED 高清运动智能手表 血氧心率监测 IP68防水跨境爆款',
                 category: '智能硬件',
+                image: generateProductSvgDataUri('智能硬件'),
                 b2cPrice: 168.00,
                 b2bPrice: 92.00,
                 moq: 1,
                 origin: '海外仓直发',
+                leadTime: '欧美海外仓3日达',
+                specs: '1.43寸AMOLED · 蓝牙通话 · 100+运动模式 · 续航10天',
                 supplier: '华强智穿戴供应链中心',
-                years: 9,
                 repurchaseRate: '49%',
                 certs: ['实力工厂', 'CE/FCC'],
                 tags: ['AI智能采购', '一件代发'],
@@ -599,12 +735,14 @@
                 id: 'SKU-1006',
                 title: '轻量防泼水商务通勤双肩包 16寸笔记本电脑USB充电旅行背包',
                 category: '服饰箱包',
+                image: generateProductSvgDataUri('服饰箱包'),
                 b2cPrice: 118.00,
                 b2bPrice: 54.00,
                 moq: 20,
                 origin: '江苏苏州',
+                leadTime: '48小时内发货',
+                specs: '900D高密防泼水牛津布 · 独立减震电脑仓 · 支持刺绣Logo',
                 supplier: '苏州匠心箱包制造有限公司',
-                years: 12,
                 repurchaseRate: '44%',
                 certs: ['实力工厂', '绿色可持续'],
                 tags: ['源头工厂直供', '绿色可持续认证'],
@@ -615,12 +753,14 @@
                 id: 'SKU-1007',
                 title: '无线便携意式浓缩咖啡机 车载户外冷热双萃胶囊咖啡杯',
                 category: '数码家电',
+                image: generateProductSvgDataUri('数码家电'),
                 b2cPrice: 219.00,
                 b2bPrice: 126.00,
                 moq: 1,
                 origin: '浙江义乌',
+                leadTime: '24小时一件代发',
+                specs: '15Bar高压萃取 · 7500mAh加热电池 · 兼容咖啡粉/胶囊',
                 supplier: '浙造生活电器供应链基地',
-                years: 7,
                 repurchaseRate: '39%',
                 certs: ['CE/FCC'],
                 tags: ['一件代发', 'AI智能采购'],
@@ -631,12 +771,14 @@
                 id: 'SKU-1008',
                 title: '超轻碳纤维折叠登山杖 户外徒步伸缩防滑手杖一对装',
                 category: '户外运动',
+                image: generateProductSvgDataUri('户外运动'),
                 b2cPrice: 145.00,
                 b2bPrice: 68.00,
                 moq: 30,
                 origin: '海外仓直发',
+                leadTime: '欧美海外仓3日达',
+                specs: '3K碳纤维管身 · 单支仅185g · EVA排汗手柄 · 钨钢杖尖',
                 supplier: '拓野户外装备制造厂',
-                years: 10,
                 repurchaseRate: '47%',
                 certs: ['实力工厂', '绿色可持续'],
                 tags: ['源头工厂直供', '绿色可持续认证'],
@@ -651,13 +793,15 @@
             state: {
                 products: [],
                 cart: [],
+                orders: [],
                 rfqs: [],
-                tradeMode: 'ALL', // 'ALL' | 'B2B' | 'B2C'
-                currency: 'CNY',  // 'CNY' | 'USD'
+                tradeMode: 'ALL',
+                currency: 'CNY',
                 activeCategory: '全部类目',
                 activeTag: null,
                 searchQuery: '',
-                searchType: 'product'
+                searchType: 'product',
+                recordsTab: 'orders'
             },
 
             init() {
@@ -668,37 +812,42 @@
                 this.renderCategories();
                 this.applyFilters();
                 this.updateCartUI();
+                this.updateRecordCounters();
             },
 
             loadFromStorage() {
                 try {
-                    const savedProducts = localStorage.getItem(SITE_CONFIG.storageKeys.products);
-                    this.state.products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+                    const p = localStorage.getItem(SITE_CONFIG.storageKeys.products);
+                    this.state.products = p ? JSON.parse(p) : [...DEFAULT_PRODUCTS];
 
-                    const savedCart = localStorage.getItem(SITE_CONFIG.storageKeys.cart);
-                    this.state.cart = savedCart ? JSON.parse(savedCart) : [];
+                    const c = localStorage.getItem(SITE_CONFIG.storageKeys.cart);
+                    this.state.cart = c ? JSON.parse(c) : [];
 
-                    const savedRfqs = localStorage.getItem(SITE_CONFIG.storageKeys.rfqs);
-                    this.state.rfqs = savedRfqs ? JSON.parse(savedRfqs) : [];
+                    const o = localStorage.getItem(SITE_CONFIG.storageKeys.orders);
+                    this.state.orders = o ? JSON.parse(o) : [];
+
+                    const r = localStorage.getItem(SITE_CONFIG.storageKeys.rfqs);
+                    this.state.rfqs = r ? JSON.parse(r) : [];
                 } catch (e) {
                     this.state.products = [...DEFAULT_PRODUCTS];
                     this.state.cart = [];
+                    this.state.orders = [];
                     this.state.rfqs = [];
                 }
             },
 
-            saveProducts() {
-                localStorage.setItem(SITE_CONFIG.storageKeys.products, JSON.stringify(this.state.products));
-            },
+            saveProducts() { localStorage.setItem(SITE_CONFIG.storageKeys.products, JSON.stringify(this.state.products)); },
+            saveCart() { localStorage.setItem(SITE_CONFIG.storageKeys.cart, JSON.stringify(this.state.cart)); },
+            saveOrders() { localStorage.setItem(SITE_CONFIG.storageKeys.orders, JSON.stringify(this.state.orders)); },
+            saveRfqs() { localStorage.setItem(SITE_CONFIG.storageKeys.rfqs, JSON.stringify(this.state.rfqs)); },
 
-            saveCart() {
-                localStorage.setItem(SITE_CONFIG.storageKeys.cart, JSON.stringify(this.state.cart));
+            escapeAttr(str) {
+                return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             },
 
             formatPrice(cnyAmount) {
                 if (this.state.currency === 'USD') {
-                    const usd = cnyAmount * SITE_CONFIG.exchangeRateUSD;
-                    return `$${usd.toFixed(2)}`;
+                    return `$${(Number(cnyAmount) * SITE_CONFIG.exchangeRateUSD).toFixed(2)}`;
                 }
                 return `¥${Number(cnyAmount).toFixed(2)}`;
             },
@@ -722,19 +871,32 @@
                 }, 2600);
             },
 
+            updateRecordCounters() {
+                const orderCount = this.state.orders.length;
+                const rfqCount = this.state.rfqs.length;
+                const total = orderCount + rfqCount;
+
+                document.getElementById('hero-order-count').textContent = `${orderCount} 笔`;
+                document.getElementById('hero-rfq-count').textContent = `${rfqCount} 条`;
+
+                const badge = document.getElementById('records-count-badge');
+                if (total > 0) {
+                    badge.textContent = total;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            },
+
             setTradeMode(mode) {
                 this.state.tradeMode = mode;
                 ['ALL', 'B2B', 'B2C'].forEach(m => {
                     const btn = document.getElementById(`mode-btn-${m}`);
-                    if (m === mode) {
-                        btn.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-primary text-white transition';
-                    } else {
-                        btn.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition';
-                    }
+                    btn.className = m === mode
+                        ? 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-primary text-white transition'
+                        : 'px-2.5 py-0.5 rounded-full text-xs font-medium text-slate-300 hover:text-white transition';
                 });
                 this.applyFilters();
-                const labels = { ALL: '已切换至 B2B+B2C 双模式视图', B2B: '已切换至 B2B 大货批发模式', B2C: '已切换至一件代发/零售模式' };
-                this.showToast(labels[mode], 'info');
             },
 
             setCurrency(currency) {
@@ -770,15 +932,16 @@
             filterByTag(tag) {
                 this.state.activeTag = this.state.activeTag === tag ? null : tag;
                 this.applyFilters();
-                if (this.state.activeTag) {
-                    this.showToast(`已筛选标签：${tag}`, 'info');
-                }
+                if (this.state.activeTag) this.showToast(`已筛选标签：${tag}`, 'info');
             },
 
             handleSearch() {
                 this.state.searchQuery = document.getElementById('search-input').value.trim();
                 this.state.searchType = document.getElementById('search-type').value;
-                this.applyFilters();
+                const filtered = this.applyFilters();
+                if (this.state.searchQuery) {
+                    this.renderAIAdvisorBanner(filtered, `关键词「${this.state.searchQuery}」诊断`);
+                }
             },
 
             quickSearch(keyword) {
@@ -787,11 +950,33 @@
             },
 
             triggerAISearchPrompt() {
-                const keywords = ['氮化镓', '储能', '宠物', '咖啡机', '智能手表'];
-                const pick = keywords[Math.floor(Math.random() * keywords.length)];
-                document.getElementById('search-input').value = pick;
-                this.handleSearch();
-                this.showToast(`AI 选品助手已为您匹配高热度潜力词：「${pick}」`, 'info');
+                const filtered = this.applyFilters();
+                this.renderAIAdvisorBanner(filtered, '当前全盘选品诊断');
+                this.showToast('AI 选品参谋已生成当前货盘毛利与起订分析', 'info');
+            },
+
+            renderAIAdvisorBanner(list, label) {
+                const banner = document.getElementById('ai-advisor-banner');
+                const badgeEl = document.getElementById('ai-advisor-badge');
+                const summaryEl = document.getElementById('ai-advisor-summary');
+                const tipEl = document.getElementById('ai-advisor-tip');
+
+                banner.classList.remove('hidden');
+                badgeEl.textContent = label;
+
+                if (!list || list.length === 0) {
+                    summaryEl.textContent = '当前筛选条件下暂无现货匹配。建议放宽起订量或产业带限制，或直接发起全网 RFQ 定制询盘。';
+                    tipEl.textContent = '参谋建议：冷门或非标定制品优先通过 RFQ 让 3~5 家源头厂打样比价，切忌盲目付大额定金。';
+                    return;
+                }
+
+                const avgB2B = list.reduce((s, p) => s + p.b2bPrice, 0) / list.length;
+                const avgMargin = Math.round(list.reduce((s, p) => s + ((p.b2cPrice - p.b2bPrice) / p.b2cPrice) * 100, 0) / list.length);
+                const dropshipCount = list.filter(p => p.moq === 1).length;
+                const bestMarginItem = [...list].sort((a, b) => ((b.b2cPrice - b.b2bPrice) / b.b2cPrice) - ((a.b2cPrice - a.b2bPrice) / a.b2cPrice))[0];
+
+                summaryEl.textContent = `当前共筛选出 ${list.length} 款货源，平均批发底价约 ${this.formatPrice(avgB2B)}，预估平均毛利率约 ${avgMargin}%，其中 ${dropshipCount} 款支持 1 件起批/一件代发。`;
+                tipEl.textContent = `参谋建议：毛利空间较优的是「${bestMarginItem.title.slice(0, 16)}...」（单件预估毛利 ${this.formatPrice(bestMarginItem.b2cPrice - bestMarginItem.b2bPrice)}）。建议先拿样或一件代发测出稳定转化后，再按 MOQ 拿阶梯批发价放大规模。`;
             },
 
             resetFilters() {
@@ -803,6 +988,7 @@
                 document.getElementById('filter-origin').value = 'all';
                 document.getElementById('filter-cert').value = 'all';
                 document.getElementById('sort-select').value = 'default';
+                document.getElementById('ai-advisor-banner').classList.add('hidden');
                 this.renderCategories();
                 this.applyFilters();
             },
@@ -815,43 +1001,29 @@
                 const q = this.state.searchQuery.toLowerCase();
 
                 let list = this.state.products.filter(p => {
-                    if (this.state.activeCategory !== '全部类目' && p.category !== this.state.activeCategory) {
-                        return false;
-                    }
-                    if (this.state.activeTag && !(p.tags || []).includes(this.state.activeTag)) {
-                        return false;
-                    }
-                    if (this.state.tradeMode === 'B2C' && p.moq > 1 && !(p.tags || []).includes('一件代发')) {
-                        return false;
-                    }
+                    if (this.state.activeCategory !== '全部类目' && p.category !== this.state.activeCategory) return false;
+                    if (this.state.activeTag && !(p.tags || []).includes(this.state.activeTag)) return false;
+                    if (this.state.tradeMode === 'B2C' && p.moq > 1 && !(p.tags || []).includes('一件代发')) return false;
                     if (q) {
                         const target = this.state.searchType === 'factory'
                             ? `${p.supplier} ${p.origin} ${p.category}`.toLowerCase()
-                            : `${p.title} ${p.id} ${p.category} ${p.supplier}`.toLowerCase();
+                            : `${p.title} ${p.id} ${p.category} ${p.specs || ''} ${p.supplier}`.toLowerCase();
                         if (!target.includes(q)) return false;
                     }
-                    if (moqFilter !== 'all') {
-                        const maxMoq = Number(moqFilter);
-                        if (p.moq > maxMoq) return false;
-                    }
-                    if (originFilter !== 'all' && p.origin !== originFilter) {
-                        return false;
-                    }
-                    if (certFilter !== 'all' && !(p.certs || []).includes(certFilter)) {
-                        return false;
-                    }
+                    if (moqFilter !== 'all' && p.moq > Number(moqFilter)) return false;
+                    if (originFilter !== 'all' && p.origin !== originFilter) return false;
+                    if (certFilter !== 'all' && !(p.certs || []).includes(certFilter)) return false;
                     return true;
                 });
 
-                if (sortBy === 'price-asc') {
-                    list.sort((a, b) => a.b2bPrice - b.b2bPrice);
-                } else if (sortBy === 'price-desc') {
-                    list.sort((a, b) => b.b2bPrice - a.b2bPrice);
-                } else if (sortBy === 'moq-asc') {
-                    list.sort((a, b) => a.moq - b.moq);
-                }
+                if (sortBy === 'price-asc') list.sort((a, b) => a.b2bPrice - b.b2bPrice);
+                else if (sortBy === 'price-desc') list.sort((a, b) => b.b2bPrice - a.b2bPrice);
+                else if (sortBy === 'margin-desc') {
+                    list.sort((a, b) => ((b.b2cPrice - b.b2bPrice) / b.b2cPrice) - ((a.b2cPrice - a.b2bPrice) / a.b2cPrice));
+                } else if (sortBy === 'moq-asc') list.sort((a, b) => a.moq - b.moq);
 
                 this.renderProducts(list);
+                return list;
             },
 
             renderProducts(list) {
@@ -871,47 +1043,55 @@
                 grid.innerHTML = list.map(p => {
                     const showB2B = mode === 'ALL' || mode === 'B2B';
                     const showB2C = mode === 'ALL' || mode === 'B2C';
-                    const marginPct = Math.round(((p.b2cPrice - p.b2bPrice) / p.b2cPrice) * 100);
+                    const unitProfit = Math.max(0, p.b2cPrice - p.b2bPrice);
+                    const marginPct = p.b2cPrice > 0 ? Math.round((unitProfit / p.b2cPrice) * 100) : 0;
+                    const imgSrc = (p.image && p.image.trim().length > 0) ? p.image.trim() : generateProductSvgDataUri(p.category);
 
                     return `
                         <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-orange-200 transition flex flex-col overflow-hidden group">
-                            <!-- 商品视觉头图区 -->
-                            <div class="relative h-40 bg-gradient-to-br ${p.gradient || 'from-slate-700 to-slate-900'} p-4 flex flex-col justify-between text-white">
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-black/25 backdrop-blur-xs">
+                            <div class="relative h-44 bg-gradient-to-br ${p.gradient || 'from-slate-700 to-slate-900'} overflow-hidden text-white">
+                                <img src="${this.escapeAttr(imgSrc)}"
+                                     alt="${this.escapeAttr(p.title)}"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+
+                                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-900/65 backdrop-blur-xs shadow-2xs">
                                         ${p.category}
                                     </span>
-                                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/20">
-                                        <i class="fa-solid fa-location-dot mr-1"></i>${p.origin}
+                                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-900/65 backdrop-blur-xs shadow-2xs">
+                                        <i class="fa-solid fa-truck-fast mr-1 text-orange-300"></i>${p.leadTime || '48小时发货'}
                                     </span>
                                 </div>
-                                <div class="flex items-center justify-center my-auto">
-                                    <i class="fa-solid ${p.icon || 'fa-cube'} text-4xl text-white/90 group-hover:scale-110 transition"></i>
-                                </div>
-                                <div class="flex flex-wrap gap-1">
-                                    ${(p.certs || []).map(c => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/90 text-slate-800 font-semibold">${c}</span>`).join('')}
+
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-2.5 flex flex-wrap items-center justify-between gap-1 pointer-events-none">
+                                    <div class="flex flex-wrap gap-1">
+                                        ${(p.certs || []).map(c => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/95 text-slate-800 font-semibold">${c}</span>`).join('')}
+                                    </div>
+                                    <span class="text-[10px] text-white font-medium drop-shadow"><i class="fa-solid fa-location-dot mr-0.5 text-orange-300"></i>${p.origin}</span>
                                 </div>
                             </div>
 
-                            <!-- 商品核心信息 -->
-                            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
                                 <div>
-                                    <h3 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-brand-primary transition" title="${p.title}">
+                                    <h3 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-brand-primary transition" title="${this.escapeAttr(p.title)}">
                                         ${p.title}
                                     </h3>
-                                    <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-                                        <span class="truncate max-w-[170px]" title="${p.supplier}">
+                                    <p class="mt-1.5 text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded-md border border-slate-100 line-clamp-1" title="${this.escapeAttr(p.specs || '标准出口规格')}">
+                                        <i class="fa-solid fa-sliders text-slate-400 mr-1"></i>${p.specs || '标准出口规格 · 支持定制'}
+                                    </p>
+                                    <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                                        <span class="truncate max-w-[165px]" title="${this.escapeAttr(p.supplier)}">
                                             <i class="fa-solid fa-industry text-slate-400 mr-1"></i>${p.supplier}
                                         </span>
-                                        <span class="text-emerald-600 font-semibold whitespace-nowrap">复购率 ${p.repurchaseRate || '40%'}</span>
+                                        <span class="text-emerald-600 font-semibold whitespace-nowrap">复购 ${p.repurchaseRate || '42%'}</span>
                                     </div>
                                 </div>
 
-                                <!-- B2B / B2C 双价格体系对比区 -->
                                 <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 space-y-1.5">
                                     ${showB2B ? `
                                         <div class="flex items-baseline justify-between">
-                                            <span class="text-[11px] font-semibold text-orange-700 bg-orange-100 px-1.5 py-0.5 rounded">B2B 阶梯批发</span>
+                                            <span class="text-[11px] font-semibold text-orange-700 bg-orange-100 px-1.5 py-0.5 rounded">B2B 批发价</span>
                                             <div class="text-right">
                                                 <span class="text-base font-extrabold text-brand-primary">${this.formatPrice(p.b2bPrice)}</span>
                                                 <span class="text-[11px] text-slate-500"> / ≥${p.moq}件</span>
@@ -920,21 +1100,23 @@
                                     ` : ''}
                                     ${showB2C ? `
                                         <div class="flex items-baseline justify-between">
-                                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">一件代发/拿样</span>
+                                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">建议零售/代发</span>
                                             <div class="text-right">
                                                 <span class="text-sm font-bold text-slate-800">${this.formatPrice(p.b2cPrice)}</span>
-                                                <span class="text-[10px] text-emerald-600 ml-1">毛利约${marginPct}%</span>
                                             </div>
                                         </div>
                                     ` : ''}
+                                    <div class="pt-1 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                                        <span class="text-slate-500">批零单件预估毛利：</span>
+                                        <span class="font-bold text-emerald-600">+${this.formatPrice(unitProfit)} (${marginPct}%)</span>
+                                    </div>
                                 </div>
 
-                                <!-- 底部双通道操作按钮 -->
-                                <div class="grid grid-cols-2 gap-2 pt-1">
-                                    <button onclick="app.addToCart('${p.id}', 1)" class="py-2 px-2.5 rounded-xl border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1">
-                                        <i class="fa-solid fa-box"></i> 拿样/代发(1件)
+                                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                    <button onclick="app.addToCart('${p.id}', 1)" class="py-2 px-2 rounded-xl border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-box"></i> 拿样(1件)
                                     </button>
-                                    <button onclick="app.addToCart('${p.id}', ${p.moq})" class="py-2 px-2.5 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1">
+                                    <button onclick="app.addToCart('${p.id}', ${p.moq})" class="py-2 px-2 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1">
                                         <i class="fa-solid fa-cart-plus"></i> 批发(${p.moq}件起)
                                     </button>
                                 </div>
@@ -947,7 +1129,7 @@
                 }).join('');
             },
 
-            // ==================== 智能采购单 / 阶梯价计算 ====================
+            // ==================== 智能采购单与真实订单生成 ====================
             getItemUnitPrice(product, qty) {
                 return qty >= product.moq ? product.b2bPrice : product.b2cPrice;
             },
@@ -957,11 +1139,8 @@
                 if (!product) return;
 
                 const existing = this.state.cart.find(item => item.productId === productId);
-                if (existing) {
-                    existing.qty += addQty;
-                } else {
-                    this.state.cart.push({ productId, qty: addQty });
-                }
+                if (existing) existing.qty += addQty;
+                else this.state.cart.push({ productId, qty: addQty });
 
                 this.saveCart();
                 this.updateCartUI();
@@ -973,9 +1152,7 @@
                 if (idx === -1) return;
 
                 this.state.cart[idx].qty += delta;
-                if (this.state.cart[idx].qty <= 0) {
-                    this.state.cart.splice(idx, 1);
-                }
+                if (this.state.cart[idx].qty <= 0) this.state.cart.splice(idx, 1);
                 this.saveCart();
                 this.updateCartUI();
             },
@@ -1016,7 +1193,7 @@
                         <div class="text-center py-14 text-slate-400">
                             <i class="fa-solid fa-cart-arrow-down text-4xl mb-3"></i>
                             <p class="text-sm font-medium text-slate-600">采购单还是空的</p>
-                            <p class="text-xs mt-1">在商品卡片点击“拿样/代发”或“批发”即可加入</p>
+                            <p class="text-xs mt-1">在商品卡片点击“拿样”或“批发”即可加入</p>
                         </div>
                     `;
                     return;
@@ -1034,7 +1211,7 @@
                             </div>
                             <div class="flex items-center justify-between text-xs">
                                 <span class="px-2 py-0.5 rounded font-semibold ${isWholesale ? 'bg-orange-100 text-brand-primary' : 'bg-blue-100 text-blue-700'}">
-                                    ${isWholesale ? '已享B2B批发价' : '当前为单件代发价'}
+                                    ${isWholesale ? '已享B2B批发价' : '当前为单件拿样价'}
                                 </span>
                                 <span class="font-bold text-slate-900">单价 ${this.formatPrice(unitPrice)}</span>
                             </div>
@@ -1077,15 +1254,55 @@
                     this.showToast('采购单为空，请先添加货源商品', 'warning');
                     return;
                 }
-                const orderNo = 'TA-' + Date.now().toString().slice(-8);
+
+                let totalCny = 0;
+                let totalQty = 0;
+                let hasB2B = false;
+                let hasB2C = false;
+                const itemsSnapshot = [];
+
+                this.state.cart.forEach(item => {
+                    const product = this.state.products.find(p => p.id === item.productId);
+                    if (!product) return;
+                    const unitPrice = this.getItemUnitPrice(product, item.qty);
+                    const isWholesale = item.qty >= product.moq;
+                    if (isWholesale) hasB2B = true; else hasB2C = true;
+
+                    totalQty += item.qty;
+                    totalCny += unitPrice * item.qty;
+                    itemsSnapshot.push({
+                        id: product.id,
+                        title: product.title,
+                        supplier: product.supplier,
+                        qty: item.qty,
+                        unitPrice,
+                        isWholesale
+                    });
+                });
+
+                const orderType = (hasB2B && hasB2C) ? '混合采购单' : (hasB2B ? 'B2B阶梯批发' : 'B2C一件代发/拿样');
+                const newOrder = {
+                    orderNo: 'TA-' + Date.now().toString().slice(-8),
+                    createdAt: new Date().toLocaleString(),
+                    orderType,
+                    totalQty,
+                    totalCny,
+                    status: '资金担保中 · 待工厂接单',
+                    items: itemsSnapshot
+                };
+
+                this.state.orders.unshift(newOrder);
+                this.saveOrders();
                 this.state.cart = [];
                 this.saveCart();
                 this.updateCartUI();
+                this.updateRecordCounters();
                 this.toggleCartDrawer();
-                this.showToast(`信用保障订单 ${orderNo} 已生成，资金进入担保托管！`, 'success');
+                this.showToast(`订单 ${newOrder.orderNo} 已留痕并进入信用保障！`, 'success');
+                this.openRecordsModal('orders');
             },
 
-            // ==================== RFQ 询盘与 AI 智能核价 ====================
+            // ==================== RFQ 询盘与参谋级策略分析 ====================
             openRFQModal(productId) {
                 const modal = document.getElementById('rfq-modal');
                 const input = document.getElementById('rfq-product-name');
@@ -1094,7 +1311,7 @@
 
                 if (productId) {
                     const product = this.state.products.find(p => p.id === productId);
-                    input.value = product ? `${product.title}（参考底价 ${this.formatPrice(product.b2bPrice)}）` : '';
+                    input.value = product ? `${product.title}（参考批发底价 ${this.formatPrice(product.b2bPrice)}）` : '';
                 } else {
                     input.value = '';
                 }
@@ -1112,20 +1329,177 @@
                 const tradeType = document.getElementById('rfq-trade-type').value;
                 const notes = document.getElementById('rfq-notes').value.trim();
 
-                const discountFactor = qty >= 1000 ? 0.82 : qty >= 500 ? 0.88 : 0.94;
-                const matchedFactories = qty >= 500 ? 14 : 8;
+                let tierLabel = '';
+                let strategyText = '';
+                let checklistText = '';
 
-                const aiText = `已为您把「${name}」（数量 ${qty} 件，${tradeType}）分发至 ${matchedFactories} 家通过深度验厂的源头供应商。预计大货阶梯成交单价可再下浮约 ${Math.round((1 - discountFactor) * 100)}%，首批官方报价将在 15 分钟内送达。${notes ? '已同步您的特殊认证与交期要求。' : ''}`;
+                if (qty < 20) {
+                    tierLabel = '小单试销档 (<20件)';
+                    strategyText = `当前采购量为 ${qty} 件（${tradeType}），属于前期测款试销阶段。建议优先走现货拿样或一件代发，不要贸然开模或压高库存；预计谈判议价空间约 3%~5%。`;
+                    checklistText = '避坑清单：① 确认样品与大货同批次；② 核实退换货与售后破损赔付规则；③ 保留完整聊天与交易担保记录。';
+                } else if (qty < 500) {
+                    tierLabel = '成长快反档 (20~499件)';
+                    strategyText = `当前采购量为 ${qty} 件（${tradeType}），已达到多数源头工厂的小单快反门槛。预计阶梯批发价可再下浮 8%~12%，支持丝印/激光打标等轻量贴牌定制。`;
+                    checklistText = '避坑清单：① 明确打样确认后再排产大货；② 约定明确交货日期与逾期赔付比例；③ 出口订单务必索要 CE/FCC/RoHS 有效检测报告。';
+                } else {
+                    tierLabel = '规模大货档 (≥500件)';
+                    strategyText = `当前采购量为 ${qty} 件（${tradeType}），具备较强的源头议价权！系统已为您定向分发至通过深度验厂的头部供应链，预计大货阶梯底价可再下浮 15%~22%，可谈免费彩盒定制与分批出货。`;
+                    checklistText = '避坑清单：① 要求视频验厂或第三方验货；② 坚持“30%定金 + 70%验货合格尾款”信用保障分期；③ 核对目标国知识产权与外观专利风险。';
+                }
 
-                document.getElementById('rfq-ai-text').textContent = aiText;
+                document.getElementById('rfq-ai-tier').textContent = tierLabel;
+                document.getElementById('rfq-ai-text').textContent = strategyText;
+                document.getElementById('rfq-ai-checklist').textContent = checklistText;
                 document.getElementById('rfq-ai-result').classList.remove('hidden');
 
-                this.state.rfqs.unshift({ id: Date.now(), name, qty, tradeType, notes, createdAt: new Date().toLocaleString() });
-                localStorage.setItem(SITE_CONFIG.storageKeys.rfqs, JSON.stringify(this.state.rfqs));
-                this.showToast('RFQ 询盘已发布并完成 AI 供应商匹配！', 'success');
+                const newRfq = {
+                    rfqNo: 'RFQ-' + Date.now().toString().slice(-7),
+                    name,
+                    qty,
+                    tradeType,
+                    notes,
+                    tierLabel,
+                    strategyText,
+                    status: '已分发至认证工厂 · 待报价',
+                    createdAt: new Date().toLocaleString()
+                };
+
+                this.state.rfqs.unshift(newRfq);
+                this.saveRfqs();
+                this.updateRecordCounters();
+                this.showToast(`询盘 ${newRfq.rfqNo} 已存档并生成 AI 采购建议！`, 'success');
             },
 
-            // ==================== 商家后台预览工作台 ====================
+            // ==================== 订单与 RFQ 历史记录中心 ====================
+            openRecordsModal(defaultTab = 'orders') {
+                this.state.recordsTab = defaultTab;
+                document.getElementById('records-modal').classList.remove('hidden');
+                this.switchRecordsTab(defaultTab);
+            },
+
+            closeRecordsModal() {
+                document.getElementById('records-modal').classList.add('hidden');
+            },
+
+            switchRecordsTab(tab) {
+                this.state.recordsTab = tab;
+                document.getElementById('tab-order-num').textContent = this.state.orders.length;
+                document.getElementById('tab-rfq-num').textContent = this.state.rfqs.length;
+
+                const btnOrders = document.getElementById('tab-records-orders');
+                const btnRfqs = document.getElementById('tab-records-rfqs');
+
+                if (tab === 'orders') {
+                    btnOrders.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-primary text-white';
+                    btnRfqs.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200';
+                    this.renderOrdersList();
+                } else {
+                    btnRfqs.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-primary text-white';
+                    btnOrders.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200';
+                    this.renderRfqsList();
+                }
+            },
+
+            advanceOrderStatus(orderNo) {
+                const order = this.state.orders.find(o => o.orderNo === orderNo);
+                if (!order) return;
+                const flow = [
+                    '资金担保中 · 待工厂接单',
+                    '工厂已确认 · 正在备货质检',
+                    '已出库发货 · 跨境物流运输中',
+                    '买家已验货确认 · 交易完成'
+                ];
+                const idx = flow.indexOf(order.status);
+                if (idx < flow.length - 1) {
+                    order.status = flow[idx + 1];
+                    this.saveOrders();
+                    this.renderOrdersList();
+                    this.showToast(`订单 ${orderNo} 状态已更新为：${order.status}`, 'success');
+                }
+            },
+
+            renderOrdersList() {
+                const container = document.getElementById('records-content');
+                if (this.state.orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-400">
+                            <i class="fa-solid fa-receipt text-3xl mb-2"></i>
+                            <p class="text-sm font-medium text-slate-600">暂无采购订单记录</p>
+                            <p class="text-xs mt-1">在商品列表加入采购单并提交信用保障订单后，会在此实时留痕</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.state.orders.map(order => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-900">订单号：${order.orderNo}</span>
+                                <span class="px-2 py-0.5 rounded bg-orange-50 text-brand-primary font-semibold">${order.orderType}</span>
+                            </div>
+                            <span class="text-slate-400">${order.createdAt}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${order.items.map(it => `
+                                <div class="flex justify-between text-slate-700">
+                                    <span class="truncate max-w-[340px]">${it.title} <span class="text-slate-400">(${it.isWholesale ? '批发价' : '拿样价'})</span></span>
+                                    <span class="font-medium shrink-0 ml-2">${this.formatPrice(it.unitPrice)} × ${it.qty}件</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
+                                    <i class="fa-solid fa-shield-halved mr-1"></i>${order.status}
+                                </span>
+                                ${!order.status.includes('交易完成') ? `
+                                    <button onclick="app.advanceOrderStatus('${order.orderNo}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+                                        推进履约状态 →
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="text-slate-600">
+                                共 ${order.totalQty} 件 · 实付担保金：<strong class="text-base text-brand-primary">${this.formatPrice(order.totalCny)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            renderRfqsList() {
+                const container = document.getElementById('records-content');
+                if (this.state.rfqs.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-400">
+                            <i class="fa-solid fa-file-signature text-3xl mb-2"></i>
+                            <p class="text-sm font-medium text-slate-600">暂无 RFQ 询盘记录</p>
+                            <p class="text-xs mt-1">点击“发布RFQ”填写定制或大货需求，AI 参谋建议会自动存档在此</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.state.rfqs.map(rfq => `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-900">${rfq.rfqNo}</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${rfq.tradeType}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${rfq.tierLabel || '标准询盘'}</span>
+                            </div>
+                            <span class="text-slate-400">${rfq.createdAt}</span>
+                        </div>
+                        <div class="font-bold text-sm text-slate-800">${rfq.name}（预计数量：${rfq.qty} 件）</div>
+                        ${rfq.notes ? `<div class="text-slate-500">补充要求：${rfq.notes}</div>` : ''}
+                        <div class="p-2.5 rounded-lg bg-blue-50/70 text-blue-900 leading-relaxed">
+                            <strong>AI 参谋评估：</strong>${rfq.strategyText}
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // ==================== 商家后台与 JSON 数据导出/导入 ====================
             toggleSellerModal() {
                 const modal = document.getElementById('seller-modal');
                 const isHidden = modal.classList.contains('hidden');
@@ -1137,13 +1511,77 @@
                 }
             },
 
+            exportBackupJSON() {
+                const backupPayload = {
+                    exportedAt: new Date().toISOString(),
+                    platform: 'GlobalTrade Pro',
+                    data: {
+                        products: this.state.products,
+                        orders: this.state.orders,
+                        rfqs: this.state.rfqs,
+                        cart: this.state.cart
+                    }
+                };
+                const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `globaltrade-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('完整数据包已导出为 JSON 备份文件！', 'success');
+            },
+
+            triggerImportJSON() {
+                document.getElementById('import-json-input').click();
+            },
+
+            handleImportJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        const d = parsed.data || parsed;
+                        if (Array.isArray(d.products)) this.state.products = d.products;
+                        if (Array.isArray(d.orders)) this.state.orders = d.orders;
+                        if (Array.isArray(d.rfqs)) this.state.rfqs = d.rfqs;
+                        if (Array.isArray(d.cart)) this.state.cart = d.cart;
+
+                        this.saveProducts();
+                        this.saveOrders();
+                        this.saveRfqs();
+                        this.saveCart();
+
+                        this.applyFilters();
+                        this.updateCartUI();
+                        this.updateRecordCounters();
+                        this.renderSellerProductList();
+                        if (!document.getElementById('records-modal').classList.contains('hidden')) {
+                            this.switchRecordsTab(this.state.recordsTab);
+                        }
+                        this.showToast('JSON 备份数据已成功恢复！', 'success');
+                    } catch (err) {
+                        this.showToast('导入失败：JSON 文件格式不正确', 'warning');
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            },
+
             handleAddProduct(event) {
                 event.preventDefault();
                 const title = document.getElementById('new-prod-title').value.trim();
                 const category = document.getElementById('new-prod-cat').value;
+                const rawImg = document.getElementById('new-prod-image').value.trim();
+                const image = rawImg || generateProductSvgDataUri(category);
                 const b2cPrice = parseFloat(document.getElementById('new-prod-b2c').value);
                 const b2bPrice = parseFloat(document.getElementById('new-prod-b2b').value);
                 const moq = parseInt(document.getElementById('new-prod-moq').value, 10) || 1;
+                const specs = document.getElementById('new-prod-specs').value.trim() || '标准出口规格 · 支持Logo定制';
+                const leadTime = document.getElementById('new-prod-leadtime').value.trim() || '48小时内发货';
                 const supplier = document.getElementById('new-prod-supplier').value.trim();
                 const origin = document.getElementById('new-prod-origin').value;
 
@@ -1151,12 +1589,14 @@
                     id: 'SKU-' + Math.floor(2000 + Math.random() * 7999),
                     title,
                     category,
+                    image,
                     b2cPrice,
                     b2bPrice,
                     moq,
                     origin,
+                    leadTime,
+                    specs,
                     supplier,
-                    years: 5,
                     repurchaseRate: '45%',
                     certs: ['实力工厂', 'CE/FCC'],
                     tags: moq === 1 ? ['源头工厂直供', '一件代发', 'AI智能采购'] : ['源头工厂直供', 'AI智能采购'],
@@ -1170,8 +1610,9 @@
                 this.renderSellerProductList();
                 event.target.reset();
                 document.getElementById('new-prod-moq').value = 10;
+                document.getElementById('new-prod-leadtime').value = '48小时内发货';
                 document.getElementById('new-prod-supplier').value = '深圳智造源头科技有限公司';
-                this.showToast(`新货源「${title.slice(0, 10)}...」已上架并同步至前台！`, 'success');
+                this.showToast(`新货源「${title.slice(0, 10)}...」已上架并自动配图！`, 'success');
             },
 
             updateProductPrice(productId, newB2BPrice) {
@@ -1184,6 +1625,17 @@
                 this.applyFilters();
                 this.updateCartUI();
                 this.showToast(`已更新 ${prod.id} 批发底价为 ¥${val.toFixed(2)}`, 'success');
+            },
+
+            updateProductImage(productId, newImageUrl) {
+                const prod = this.state.products.find(p => p.id === productId);
+                if (!prod) return;
+                const trimmed = newImageUrl.trim();
+                prod.image = trimmed || generateProductSvgDataUri(prod.category);
+                this.saveProducts();
+                this.applyFilters();
+                this.renderSellerProductList();
+                this.showToast(`已更新 ${prod.id} 商品图片`, 'success');
             },
 
             deleteProduct(productId) {
@@ -1208,23 +1660,38 @@
 
             renderSellerProductList() {
                 const container = document.getElementById('seller-product-list');
-                container.innerHTML = this.state.products.map(p => `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white text-xs">
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold text-slate-800 truncate">${p.title}</div>
-                            <div class="text-slate-500 mt-0.5">${p.id} · ${p.category} · ${p.origin} · MOQ ${p.moq}件</div>
+                container.innerHTML = this.state.products.map(p => {
+                    const imgSrc = (p.image && p.image.trim().length > 0) ? p.image.trim() : generateProductSvgDataUri(p.category);
+                    return `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white text-xs space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <img src="${this.escapeAttr(imgSrc)}" class="w-12 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-bold text-slate-800 truncate">${p.title}</div>
+                                        <div class="text-slate-500 mt-0.5">${p.id} · ${p.category} · ${p.origin} · MOQ ${p.moq}件</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-slate-500">批发价(¥):</span>
+                                    <input type="number" step="0.01" value="${p.b2bPrice}"
+                                        onchange="app.updateProductPrice('${p.id}', this.value)"
+                                        class="w-20 px-2 py-1 rounded border border-slate-300 font-bold text-brand-primary">
+                                    <button onclick="app.deleteProduct('${p.id}')" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600 font-medium">
+                                        下架
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1.5 border-t border-slate-100">
+                                <span class="text-slate-400 shrink-0"><i class="fa-regular fa-image mr-1"></i>图片地址:</span>
+                                <input type="text" value="${this.escapeAttr(p.image || '')}"
+                                    placeholder="留空自动生成插画，或填自定义地址"
+                                    onchange="app.updateProductImage('${p.id}', this.value)"
+                                    class="flex-1 px-2.5 py-1 rounded border border-slate-200 text-slate-600 focus:outline-none focus:border-brand-primary">
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-slate-500">批发价(¥):</span>
-                            <input type="number" step="0.01" value="${p.b2bPrice}"
-                                onchange="app.updateProductPrice('${p.id}', this.value)"
-                                class="w-20 px-2 py-1 rounded border border-slate-300 font-bold text-brand-primary">
-                            <button onclick="app.deleteProduct('${p.id}')" class="px-2.5 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600 font-medium">
-                                下架
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         };
 
@@ -1233,6 +1700,5 @@
 </body>
 </html>
 
-                        
 
-            
+
